@@ -69,8 +69,8 @@ app       broj-poseti:1.0.0    Up 5 seconds (healthy)
 db        postgres:18-alpine   Up 11 seconds (healthy)
 ```
 
-Следната посета покажува 5, а не 1 (сликата од екранот погоре е токму таа
-посета). Бројот е во волуменот `db-data`, кој `docker compose down` не го брише.
+Следната посета покажува 4, а не 1. Бројот е во волуменот `db-data`,
+кој `docker compose down` не го брише.
 
 ## Објавување во GitHub Container Registry
 
