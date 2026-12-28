@@ -1,0 +1,7 @@
+# Сè е исклучено, освен она што Dockerfile навистина го копира.
+*
+!app/
+!requirements.txt
+
+**/__pycache__/
+**/*.pyc

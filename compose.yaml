@@ -1,0 +1,48 @@
+name: broj-poseti
+
+services:
+  app:
+    build: .
+    image: broj-poseti:1.0.0
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    environment:
+      DB_HOST: db
+      DB_NAME: ${POSTGRES_DB:?Направи .env од .env.example}
+      DB_USER: ${POSTGRES_USER:?Направи .env од .env.example}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Направи .env од .env.example}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - backend
+    restart: unless-stopped
+
+  db:
+    image: postgres:18-alpine
+    # Нема ports: базата е достапна само за апликацијата, преку мрежата backend.
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Направи .env од .env.example}
+      POSTGRES_USER: ${POSTGRES_USER:?Направи .env од .env.example}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Направи .env од .env.example}
+    volumes:
+      # Од верзија 18 податоците се под /var/lib/postgresql, не под .../data.
+      - db-data:/var/lib/postgresql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - backend
+    healthcheck:
+      # -h 127.0.0.1: при првото стартување базата привремено работи без мрежа,
+      # па вака не се прогласува за спремна пред време.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  db-data:
+
+networks:
+  backend:
+    driver: bridge
